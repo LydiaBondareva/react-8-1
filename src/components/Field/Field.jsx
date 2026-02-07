@@ -1,19 +1,14 @@
 import FieldLayout from './FieldLayout';
 import { win } from '../../constants';
-import store from '../../../store';
-import { useEffect, useState } from 'react';
+import { selectCurrentPlayer, selectIsGameEnded, selectField } from '../../selectors';
+import { useDispatch, useSelector } from 'react-redux';
+import { setCurrentPlayer, setField, setIsDraw, setIsGameEnded } from '../../../actions';
 
 export default function Field() {
-	const [, setUpdate] = useState(0);
-
-	useEffect(() => {
-		const unsubscribe = store.subscribe(() => {
-			setUpdate((n) => n + 1);
-		});
-		return () => unsubscribe();
-	}, []);
-
-	const { currentPlayer, isGameEnded, field } = store.getState();
+	const currentPlayer = useSelector(selectCurrentPlayer);
+	const isGameEnded = useSelector(selectIsGameEnded);
+	const field = useSelector(selectField);
+	const dispatch = useDispatch();
 
 	function onClick(index) {
 		if (field[index] !== '' || isGameEnded) {
@@ -22,7 +17,7 @@ export default function Field() {
 
 		let newField = [...field];
 		newField[index] = currentPlayer;
-		store.dispatch({ type: 'SET_FIELD', payload: newField });
+		dispatch(setField(newField));
 
 		const winner = win.some((combination) => {
 			const [a, b, c] = combination;
@@ -30,14 +25,11 @@ export default function Field() {
 		});
 
 		if (winner) {
-			store.dispatch({ type: 'SET_IS_GAME_ENDED', payload: true });
+			dispatch(setIsGameEnded(true));
 		} else if (!winner && newField.every((cell) => cell !== '')) {
-			store.dispatch({ type: 'SET_IS_DRAW', payload: true });
+			dispatch(setIsDraw(true));
 		} else if (!winner && !newField.every((cell) => cell !== '')) {
-			store.dispatch({
-				type: 'SET_CURRENT_PLAYER',
-				payload: currentPlayer === 'X' ? '0' : 'X',
-			});
+			dispatch(setCurrentPlayer(currentPlayer === 'X' ? '0' : 'X'));
 		}
 	}
 

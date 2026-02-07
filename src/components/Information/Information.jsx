@@ -1,18 +1,11 @@
 import InformationLayout from './InformationLayout';
-import store from '../../../store';
-import { useEffect, useState } from 'react';
+import { selectCurrentPlayer, selectIsGameEnded, selectIsDraw } from '../../selectors';
+import { useSelector } from 'react-redux';
 
 export default function Information() {
-	const [, setUpdate] = useState(0);
-
-	useEffect(() => {
-		const unsubscribe = store.subscribe(() => {
-			setUpdate((n) => n + 1);
-		});
-		return () => unsubscribe();
-	}, []);
-
-	const { isDraw, currentPlayer, isGameEnded } = store.getState();
+	const currentPlayer = useSelector(selectCurrentPlayer);
+	const isGameEnded = useSelector(selectIsGameEnded);
+	const isDraw = useSelector(selectIsDraw);
 
 	let currentStatus;
 	if (isDraw) {

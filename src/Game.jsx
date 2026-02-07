@@ -1,9 +1,12 @@
 import GameLayout from './GameLayout';
-import store from '../store';
+import { useDispatch } from 'react-redux';
+import { RESET_GAME } from '../actions';
 
 export default function Game() {
+	const dispatch = useDispatch();
+
 	function resetGame() {
-		store.dispatch({ type: 'RESET_GAME' });
+		dispatch(RESET_GAME);
 	}
 
 	return <GameLayout resetGame={resetGame} />;
